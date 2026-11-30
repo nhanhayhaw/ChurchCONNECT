@@ -119,6 +119,24 @@ router.delete(
   }),
 );
 
+/**
+ * Guests who did not fill in a welcome card still count. Named visitors are
+ * logged through /api/visitors; this is the plain number for everyone else.
+ */
+router.patch(
+  '/services/:id/visitor-headcount',
+  requirePermission('attendance:record'),
+  validateParams(idParam),
+  validateBody(z.object({ visitorHeadcount: z.coerce.number().int().min(0).max(10000).nullable() })),
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const target = await service.getService(id);
+    assertServiceScopeAllowed(req, target.departmentId);
+    await service.setVisitorHeadcount(id, req.body.visitorHeadcount);
+    res.json({ service: await service.getService(id), message: 'Visitor headcount saved.' });
+  }),
+);
+
 // --- register ---------------------------------------------------------------
 
 router.get(

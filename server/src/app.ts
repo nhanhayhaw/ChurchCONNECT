@@ -22,6 +22,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import memberRoutes from './modules/members/members.routes.js';
 import attendanceRoutes from './modules/attendance/attendance.routes.js';
 import followUpRoutes from './modules/followups/followups.routes.js';
+import visitorRoutes from './modules/visitors/visitors.routes.js';
 import birthdayRoutes from './modules/birthdays/birthdays.routes.js';
 import departmentRoutes from './modules/departments/departments.routes.js';
 import groupRoutes from './modules/groups/groups.routes.js';
@@ -116,6 +117,7 @@ export function createApp() {
   app.use('/api/members', memberRoutes);
   app.use('/api/attendance', attendanceRoutes);
   app.use('/api/follow-ups', followUpRoutes);
+  app.use('/api/visitors', visitorRoutes);
   app.use('/api/birthdays', birthdayRoutes);
   app.use('/api/departments', departmentRoutes);
   app.use('/api/groups', groupRoutes);

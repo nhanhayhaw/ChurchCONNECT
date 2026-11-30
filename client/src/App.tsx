@@ -36,6 +36,9 @@ const FollowUpsPage = lazy(() => import('@/pages/FollowUpsPage'));
 const FollowUpDetailPage = lazy(() =>
   import('@/pages/FollowUpsPage').then((m) => ({ default: m.FollowUpDetailPage })),
 );
+const VisitorsPage = lazy(() => import('@/pages/VisitorsPage'));
+const VisitorFormPage = lazy(() => import('@/pages/VisitorFormPage'));
+const VisitorProfilePage = lazy(() => import('@/pages/VisitorProfilePage'));
 const BirthdaysPage = lazy(() => import('@/pages/BirthdaysPage'));
 const DepartmentsPage = lazy(() => import('@/pages/DepartmentsPage'));
 const DepartmentDetailPage = lazy(() =>
@@ -122,6 +125,13 @@ export default function App() {
                   <Route index element={<Protected permission="followups:read"><FollowUpsPage /></Protected>} />
                   <Route path="alerts" element={<Protected permission="followups:read"><AbsenceAlertsPage /></Protected>} />
                   <Route path=":id" element={<Protected permission="followups:read"><FollowUpDetailPage /></Protected>} />
+                </Route>
+
+                <Route path="visitors">
+                  <Route index element={<Protected permission="visitors:read"><VisitorsPage /></Protected>} />
+                  <Route path="new" element={<Protected permission="visitors:manage"><VisitorFormPage /></Protected>} />
+                  <Route path=":id" element={<Protected permission="visitors:read"><VisitorProfilePage /></Protected>} />
+                  <Route path=":id/edit" element={<Protected permission="visitors:manage"><VisitorFormPage /></Protected>} />
                 </Route>
 
                 <Route path="birthdays" element={<Protected permission="birthdays:read"><BirthdaysPage /></Protected>} />

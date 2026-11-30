@@ -38,6 +38,8 @@ export interface ServiceSummary {
   groupId: number | null;
   groupName: string | null;
   isFinalized: boolean;
+  /** Guests present who did not leave their details. Null when not counted. */
+  visitorHeadcount: number | null;
   present: number;
   absent: number;
   excused: number;
@@ -48,7 +50,7 @@ export interface ServiceSummary {
 }
 
 const SERVICE_SELECT = `
-  SELECT s.id, s.service_date, s.service_type, s.title, s.notes, s.is_finalized, s.created_at,
+  SELECT s.id, s.service_date, s.service_type, s.title, s.notes, s.is_finalized, s.visitor_headcount, s.created_at,
          s.department_id, d.name AS department_name,
          s.group_id, g.name AS group_name,
          u.full_name AS recorded_by_name,
@@ -75,6 +77,7 @@ function mapService(r: any): ServiceSummary {
     groupId: r.group_id,
     groupName: r.group_name,
     isFinalized: r.is_finalized,
+    visitorHeadcount: r.visitor_headcount,
     present: r.present,
     absent: r.absent,
     excused: r.excused,
@@ -187,6 +190,11 @@ export async function findOrCreateService(input: CreateServiceInput, userId: num
 
 export async function deleteService(id: number): Promise<void> {
   const { rowCount } = await query(`DELETE FROM attendance_services WHERE id = $1`, [id]);
+  if (rowCount === 0) throw notFound('That service could not be found.');
+}
+
+export async function setVisitorHeadcount(id: number, headcount: number | null): Promise<void> {
+  const { rowCount } = await query(`UPDATE attendance_services SET visitor_headcount = $2 WHERE id = $1`, [id, headcount]);
   if (rowCount === 0) throw notFound('That service could not be found.');
 }
 

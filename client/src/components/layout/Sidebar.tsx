@@ -11,7 +11,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, UserPlus, UserX, ClipboardCheck, CalendarCheck, History,
   BellRing, PhoneCall, ClipboardList, Cake, Building2, Boxes, FileBarChart,
-  Bell, ShieldCheck, Settings, ScrollText, ChevronDown, X,
+  Bell, ShieldCheck, Settings, ScrollText, ChevronDown, X, HeartHandshake, Clock,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '@/context/AuthContext';
@@ -47,6 +47,17 @@ const NAVIGATION: NavEntry[] = [
       { label: 'All Members', to: '/members', icon: Users, end: true },
       { label: 'Add Member', to: '/members/new', icon: UserPlus, permission: 'members:create' },
       { label: 'Inactive Members', to: '/members?status=inactive', icon: UserX },
+    ],
+  },
+  {
+    label: 'Visitors',
+    icon: HeartHandshake,
+    permission: 'visitors:read',
+    basePath: '/visitors',
+    children: [
+      { label: 'All Visitors', to: '/visitors', icon: HeartHandshake, end: true },
+      { label: 'Add Visitor', to: '/visitors/new', icon: UserPlus, permission: 'visitors:manage' },
+      { label: 'Needs Attention', to: '/visitors?scope=attention', icon: Clock },
     ],
   },
   {
@@ -216,7 +227,7 @@ function SidebarLink({
       end={item.end}
       onClick={onNavigate}
       className={({ isActive }) => {
-        const active = matchesQuery ?? (isActive && (!search ? !location.search.includes('status=inactive') : true));
+        const active = matchesQuery ?? (isActive && (!search ? !/(?:^|[?&])(status=inactive|scope=attention)/.test(location.search) : true));
         return clsx(
           'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition',
           nested ? 'py-1.5 text-xs' : 'font-medium',

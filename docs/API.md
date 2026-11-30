@@ -115,6 +115,7 @@ Paginated responses:
 | POST | `/services` | `attendance:record` | **Find-or-create** — re-opening the same date/type continues the existing register. Department Leaders may only open registers for their own department (`departmentId` required and must match) |
 | GET | `/services/:id` | `attendance:read` | |
 | DELETE | `/services/:id` | `attendance:delete` | Cascades to its marks |
+| PATCH | `/services/:id/visitor-headcount` | `attendance:record` | `{ visitorHeadcount }` — guests present who left no welcome card. Named visitors go through `/api/visitors` |
 | GET | `/services/:id/register` | `attendance:read` | Every eligible member with their current mark (`null` when unrecorded). A Department Leader sees only their own members, even on a congregation-wide service |
 | POST | `/services/:id/register` | `attendance:record` | `{ marks: [{memberId, status, note?}], finalize }`. Upserts in one transaction; a member listed twice is taken once (last mark wins). `finalize: true` runs the absence scan immediately and returns `alertsCreated`. Department Leaders may mark only their own members and may not finalise or reopen a congregation-wide register |
 | POST | `/services/:id/reopen` | `attendance:record` | Not for congregation-wide registers when the caller is a Department Leader |
@@ -138,6 +139,33 @@ Paginated responses:
 | POST | `/` | `followups:manage` | Opens a case. Weeks-absent is derived server-side; `level` defaults to the live streak level but may be supplied (a pastor can open a Level 3 case by hand). Department Leaders: own members only |
 | PATCH | `/:id` | `followups:manage` | Status, assignee, next date, level (scope rule applies) |
 | POST | `/:id/notes` | `followups:manage` | `{ note, contactMethod?, newStatus?, nextFollowUpDate? }` (scope rule applies) |
+
+### Visitors — `/api/visitors`
+
+People who have come to a service but are not (yet) members. Kept apart from
+`members` so that a first-timer is never counted in membership statistics,
+absence alerts or birthday reminders. Church-wide: no department scoping.
+
+| Method | Path | Permission | Notes |
+|---|---|---|---|
+| GET | `/meta` | `visitors:read` | Status, how-heard and contact-method catalogues |
+| GET | `/officers` | `visitors:read` | Users a visitor can be assigned to |
+| GET | `/summary` | `visitors:read` | Funnel counts (open, new this month, needs attention, returning, became members, conversion rate) and a six-month trend |
+| GET | `/search?q=` | `visitors:read` | Name/phone lookup over visitors still in the pipeline — the "returning visitor" box on Record Attendance |
+| GET | `/` | `visitors:read` | Paginated; `scope` = `open` (default) / `attention` / `all`, plus `status`, `assignedTo`, `serviceId` (everyone logged at that service), `from`/`to` (first visit), `search`, `sortBy` |
+| GET | `/:id` | `visitors:read` | Visitor with every visit and every contact note |
+| POST | `/` | `visitors:manage` | Only `firstName`, `lastName` and `firstVisitDate` are required. The first visit is logged as a visit; pass `serviceId` to tie it to a register |
+| PUT | `/:id` | `visitors:manage` | Any field, plus `status` (not `converted` — use convert) and `closedReason` |
+| DELETE | `/:id` | `visitors:manage` | Soft delete |
+| POST | `/:id/visits` | `visitors:manage` | `{ visitDate, serviceId?, notes? }`. One visit per person per service/day. A second visit moves `new`/`following_up` to `returning` |
+| DELETE | `/:id/visits/:visitId` | `visitors:manage` | |
+| POST | `/:id/contacts` | `visitors:manage` | `{ note, contactMethod?, newStatus?, nextFollowUpDate?, closedReason? }`. A first contact moves `new` to `following_up` by itself |
+| POST | `/:id/convert` | `visitors:manage` **and** `members:create` | Body is a full member registration (same schema as `POST /api/members`). In one transaction: creates the member, marks the visitor `converted` and links it, and summarises the visit history on the member's notes |
+
+**Statuses:** `new` → `following_up` → `returning` → `converted`, or `not_continuing`.
+**Needs attention** (computed on read): still in the pipeline, happy to be
+contacted, and either the planned contact date has passed or there has been no
+contact at all seven days after the first visit.
 
 ### Birthdays — `/api/birthdays`
 
@@ -250,6 +278,7 @@ taken out of rotation rather than serving 500s.
 members:read     members:create   members:update   members:delete   members:export
 attendance:read  attendance:record attendance:delete
 followups:read   followups:manage
+visitors:read    visitors:manage
 birthdays:read
 departments:read departments:manage
 groups:read      groups:manage
@@ -268,8 +297,8 @@ audit:read       notifications:read
 | Super Administrator | `*` |
 | Pastor | everything except `audit:read`: members, attendance, follow-ups, departments, groups, reports, users and settings |
 | Church Administrator | everything except `users:*`, `settings:manage`, `audit:read`, `members:delete` |
-| Department Leader | reads + `attendance:record` + `followups:manage`, **scoped in SQL to their own department** |
-| Tele Pastor | reads + `followups:manage`, church-wide; no `reports:export`. Receives absence alerts and birthday reminders |
+| Department Leader | reads + `attendance:record` + `followups:manage` + `visitors:manage` (ushers capture guests at the door), **scoped in SQL to their own department** for members and follow-ups |
+| Tele Pastor | reads + `followups:manage` + `visitors:manage`, church-wide; no `reports:export`. Receives absence alerts and birthday reminders |
 | Viewer | reads only |
 
 ---

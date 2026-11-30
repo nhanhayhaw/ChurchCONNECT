@@ -261,7 +261,20 @@ const INSERT_COLUMNS = [
 ];
 
 export async function createMember(input: MemberCreateInput, userId: number): Promise<number> {
-  return tx(async (client) => {
+  return tx(async (client) => insertMember(client, input, userId));
+}
+
+/**
+ * The INSERT behind createMember, on a caller-supplied client so that other
+ * modules (visitor conversion) can create the member inside their own
+ * transaction and roll the whole thing back as one.
+ */
+export async function insertMember(
+  client: { query: Function },
+  input: MemberCreateInput,
+  userId: number,
+): Promise<number> {
+  {
     const code = input.memberCode ?? (await nextMemberCode(client));
 
     const values = [
@@ -278,7 +291,7 @@ export async function createMember(input: MemberCreateInput, userId: number): Pr
       values,
     );
     return rows[0].id as number;
-  });
+  }
 }
 
 /** Map of API field -> column, used to build a partial UPDATE safely. */

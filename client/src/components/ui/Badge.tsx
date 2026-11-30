@@ -81,6 +81,18 @@ export function FollowUpStatusBadge({ status, label }: { status: string; label?:
   return <Badge tone={FOLLOWUP_TONES[status] ?? 'slate'}>{label ?? titleCase(status)}</Badge>;
 }
 
+const VISITOR_TONES: Record<string, Tone> = {
+  new: 'amber',
+  following_up: 'sky',
+  returning: 'emerald',
+  converted: 'navy',
+  not_continuing: 'slate',
+};
+
+export function VisitorStatusBadge({ status, label }: { status: string; label?: string }) {
+  return <Badge tone={VISITOR_TONES[status] ?? 'slate'}>{label ?? titleCase(status)}</Badge>;
+}
+
 /** Absence level 1/2/3 - the visual escalation is the whole point. */
 export function LevelBadge({ level, showLabel = true }: { level: number; showLabel?: boolean }) {
   const tone: Tone = level >= 3 ? 'red' : level === 2 ? 'amber' : 'sky';

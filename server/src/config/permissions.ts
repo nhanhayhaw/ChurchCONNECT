@@ -22,6 +22,9 @@ export const PERMISSIONS = [
   // Follow-ups
   'followups:read',
   'followups:manage',
+  // Visitors (first-timers, before they become members)
+  'visitors:read',
+  'visitors:manage',
   // Birthdays
   'birthdays:read',
   // Departments & groups
@@ -89,6 +92,8 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
       'attendance:delete',
       'followups:read',
       'followups:manage',
+      'visitors:read',
+      'visitors:manage',
       'birthdays:read',
       'departments:read',
       'departments:manage',
@@ -118,6 +123,8 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
       'attendance:delete',
       'followups:read',
       'followups:manage',
+      'visitors:read',
+      'visitors:manage',
       'birthdays:read',
       'departments:read',
       'departments:manage',
@@ -139,6 +146,8 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
       'attendance:record',
       'followups:read',
       'followups:manage',
+      'visitors:read',
+      'visitors:manage',
       'birthdays:read',
       'departments:read',
       'groups:read',
@@ -157,6 +166,8 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
       'attendance:read', // who has been absent, and for how long
       'followups:read',
       'followups:manage', // record calls, visits and outcomes; close resolved cases
+      'visitors:read',
+      'visitors:manage', // follow up first-timers and welcome them into membership
       'birthdays:read', // birthday and anniversary calls
       'departments:read',
       'groups:read', // connect new converts to a cell or department
@@ -173,6 +184,7 @@ export const DEFAULT_ROLES: RoleDefinition[] = [
       'members:read',
       'attendance:read',
       'followups:read',
+      'visitors:read',
       'birthdays:read',
       'departments:read',
       'groups:read',

@@ -10,7 +10,7 @@
  * saved first, then the photo, then the user lands on the new profile.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, ArrowLeft, Upload, Camera, Trash2, ImageOff, ChevronRight } from 'lucide-react';
 import { api, ApiError } from '@/api/client';
@@ -20,7 +20,7 @@ import {
   LoadingState, ErrorState, Card,
 } from '@/components/ui';
 import { todayIso } from '@/utils/format';
-import type { MemberDetail } from '@/types';
+import type { MemberDetail, VisitorDetail } from '@/types';
 import { CameraCapture } from '@/components/members/CameraCapture';
 
 const GENDERS = [
@@ -52,7 +52,6 @@ const CATEGORIES = [
   { value: 'full_member', label: 'Full member' },
   { value: 'associate', label: 'Associate' },
   { value: 'new_convert', label: 'New convert' },
-  { value: 'visitor', label: 'Visitor' },
   { value: 'child', label: 'Child' },
 ];
 
@@ -98,6 +97,10 @@ const EMPTY: FormState = {
 export default function MemberFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
+  // "Make a member" on a visitor profile lands here with the visitor's id; the
+  // form is pre-filled from the visitor record and saving converts it.
+  const [searchParams] = useSearchParams();
+  const fromVisitor = !isEdit ? searchParams.get('fromVisitor') : null;
   const navigate = useNavigate();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -115,6 +118,28 @@ export default function MemberFormPage() {
     queryFn: () => api.get<{ member: MemberDetail }>(`/api/members/${id}`),
     enabled: isEdit,
   });
+
+  const { data: visitorData } = useQuery({
+    queryKey: ['visitor', fromVisitor],
+    queryFn: () => api.get<{ visitor: VisitorDetail }>(`/api/visitors/${fromVisitor}`),
+    enabled: Boolean(fromVisitor),
+  });
+
+  useEffect(() => {
+    if (!visitorData?.visitor) return;
+    const v = visitorData.visitor;
+    setForm((prev) => ({
+      ...prev,
+      firstName: v.firstName ?? '',
+      lastName: v.lastName ?? '',
+      gender: v.gender ?? '',
+      dateOfBirth: v.dateOfBirth ?? '',
+      phone: v.phone ?? '',
+      email: v.email ?? '',
+      address: v.address ?? '',
+      membershipCategory: 'new_convert',
+    }));
+  }, [visitorData]);
 
   const { data: options } = useQuery({
     queryKey: ['member-form-options'],
@@ -261,7 +286,10 @@ export default function MemberFormPage() {
         return response;
       }
 
-      const response = await api.post<{ member: MemberDetail; message: string }>('/api/members', payload);
+      const response = await api.post<{ member: MemberDetail; message: string }>(
+        fromVisitor ? `/api/visitors/${fromVisitor}/convert` : '/api/members',
+        payload,
+      );
       await uploadPhoto(response.member.id);
       return response;
     },
@@ -270,6 +298,11 @@ export default function MemberFormPage() {
       queryClient.invalidateQueries({ queryKey: ['members'] });
       queryClient.invalidateQueries({ queryKey: ['member', String(response.member.id)] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      if (fromVisitor) {
+        queryClient.invalidateQueries({ queryKey: ['visitors'] });
+        queryClient.invalidateQueries({ queryKey: ['visitor', fromVisitor] });
+        queryClient.invalidateQueries({ queryKey: ['visitor-summary'] });
+      }
       navigate(`/members/${response.member.id}`);
     },
     onError: (err) => {
@@ -316,16 +349,30 @@ export default function MemberFormPage() {
       <PageHeader
         breadcrumb={
           <nav className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-            <Link to="/members" className="hover:underline">Members</Link>
-            <ChevronRight className="h-3 w-3" aria-hidden />
-            <span>{isEdit ? 'Edit' : 'Register'}</span>
+            {fromVisitor ? (
+              <>
+                <Link to="/visitors" className="hover:underline">Visitors</Link>
+                <ChevronRight className="h-3 w-3" aria-hidden />
+                <Link to={`/visitors/${fromVisitor}`} className="hover:underline">{visitorData?.visitor.fullName ?? 'Visitor'}</Link>
+                <ChevronRight className="h-3 w-3" aria-hidden />
+                <span>Make a member</span>
+              </>
+            ) : (
+              <>
+                <Link to="/members" className="hover:underline">Members</Link>
+                <ChevronRight className="h-3 w-3" aria-hidden />
+                <span>{isEdit ? 'Edit' : 'Register'}</span>
+              </>
+            )}
           </nav>
         }
-        title={isEdit ? `Edit ${data?.member.fullName ?? 'member'}` : 'Register a new member'}
+        title={isEdit ? `Edit ${data?.member.fullName ?? 'member'}` : fromVisitor ? `Welcome ${visitorData?.visitor.firstName ?? 'this visitor'} into membership` : 'Register a new member'}
         description={
           isEdit
             ? 'Update this member record. Changes are recorded in the audit log.'
-            : 'Fields marked with an asterisk are required. Everything else can be added later.'
+            : fromVisitor
+              ? 'Everything known from the visitor record is filled in. Add the remaining details and save; the visitor record is linked to the new member.'
+              : 'Fields marked with an asterisk are required. Everything else can be added later.'
         }
         actions={
           <>

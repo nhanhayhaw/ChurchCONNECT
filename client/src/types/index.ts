@@ -89,6 +89,7 @@ export interface ServiceSummary {
   groupId: number | null;
   groupName: string | null;
   isFinalized: boolean;
+  visitorHeadcount: number | null;
   present: number;
   absent: number;
   excused: number;
@@ -158,6 +159,87 @@ export interface FollowUpNote {
   statusAtTime: string | null;
   author: string | null;
   createdAt: string;
+}
+
+export type VisitorStatus = 'new' | 'following_up' | 'returning' | 'converted' | 'not_continuing';
+
+export interface Visitor {
+  id: number;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  gender: Gender | null;
+  dateOfBirth: string | null;
+  age: number | null;
+  phone: string | null;
+  email: string | null;
+  firstVisitDate: string;
+  lastVisitDate: string | null;
+  visitCount: number;
+  howHeard: string | null;
+  invitedByMemberId: number | null;
+  invitedByMemberName: string | null;
+  invitedByName: string | null;
+  wantsContact: boolean;
+  status: VisitorStatus;
+  statusLabel: string;
+  assignedToId: number | null;
+  assignedToName: string | null;
+  nextFollowUpDate: string | null;
+  lastContactAt: string | null;
+  contactCount: number;
+  needsAttention: boolean;
+  isOverdue: boolean;
+  convertedMemberId: number | null;
+  convertedMemberCode: string | null;
+  convertedAt: string | null;
+  createdAt: string;
+}
+
+export interface VisitorDetail extends Visitor {
+  address: string | null;
+  churchElsewhere: string | null;
+  prayerRequest: string | null;
+  notes: string | null;
+  closedReason: string | null;
+  createdByName: string | null;
+  updatedByName: string | null;
+  updatedAt: string;
+}
+
+export interface VisitorVisit {
+  id: number;
+  visitDate: string;
+  serviceId: number | null;
+  serviceType: string | null;
+  serviceTitle: string | null;
+  notes: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+}
+
+export interface VisitorContact {
+  id: number;
+  note: string;
+  contactMethod: string | null;
+  statusAtTime: string | null;
+  author: string | null;
+  createdAt: string;
+}
+
+export interface VisitorSummary {
+  open: number;
+  new: number;
+  followingUp: number;
+  returning: number;
+  notContinuing: number;
+  newThisMonth: number;
+  newLast90Days: number;
+  convertedTotal: number;
+  convertedLast90Days: number;
+  needsAttention: number;
+  /** Share of visitors from 30-90 days ago who have joined. Null when none. */
+  conversionRate: number | null;
 }
 
 export interface Birthday {
@@ -237,6 +319,7 @@ export interface DashboardData {
     pending: number; contacted: number; responded: number; needsFurther: number;
     resolved: number; unableToReach: number; open: number; overdue: number;
   };
+  visitors: VisitorSummary;
   birthdays: { today: number; thisWeek: number; thisMonth: number; upcoming: Birthday[] };
   charts: {
     attendanceTrend: { date: string; present: number; absent: number; excused: number; total: number }[];

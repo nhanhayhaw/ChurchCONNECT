@@ -9,7 +9,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Users, UserCheck, UserX, UserPlus, CalendarCheck, Percent, AlertTriangle,
-  PhoneCall, Cake, ArrowRight, ClipboardList, CircleAlert,
+  PhoneCall, Cake, ArrowRight, ClipboardList, CircleAlert, HeartHandshake, Clock, Repeat,
 } from 'lucide-react';
 import { api } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
@@ -167,6 +167,28 @@ export default function DashboardPage() {
           )}
         </div>
       </section>
+
+      {/* --- Visitors ------------------------------------------------------- */}
+      {can('visitors:read') && (
+        <section className="mb-6">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Visitors
+          </h2>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            {isLoading || !data?.visitors ? (
+              <CardSkeleton count={5} />
+            ) : (
+              <>
+                <StatCard label="New this month" value={formatNumber(data.visitors.newThisMonth)} icon={<HeartHandshake className="h-5 w-5" />} tone="gold" hint={`${formatNumber(data.visitors.newLast90Days)} in 90 days`} onClick={() => navigate('/visitors?scope=all&sortBy=firstVisit')} />
+                <StatCard label="Needs attention" value={formatNumber(data.visitors.needsAttention)} icon={<Clock className="h-5 w-5" />} tone={data.visitors.needsAttention > 0 ? 'red' : 'emerald'} hint="No contact after a week" onClick={() => navigate('/visitors?scope=attention')} />
+                <StatCard label="Returning" value={formatNumber(data.visitors.returning)} icon={<Repeat className="h-5 w-5" />} tone="emerald" onClick={() => navigate('/visitors?status=returning')} />
+                <StatCard label="Became members" value={formatNumber(data.visitors.convertedLast90Days)} tone="navy" hint="Last 90 days" onClick={() => navigate('/visitors?status=converted')} />
+                <StatCard label="Conversion" value={data.visitors.conversionRate == null ? '-' : `${data.visitors.conversionRate}%`} tone="navy" hint="Visitors from 1-3 months ago who joined" />
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* --- Birthdays ------------------------------------------------------ */}
       <section className="mb-6">

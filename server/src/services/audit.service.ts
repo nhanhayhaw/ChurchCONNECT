@@ -17,6 +17,7 @@ export type AuditAction =
   | 'member.photo_delete' | 'member.export' | 'member.view'
   | 'attendance.service_create' | 'attendance.record' | 'attendance.finalize' | 'attendance.delete'
   | 'followup.create' | 'followup.update' | 'followup.note' | 'followup.resolve'
+  | 'visitor.create' | 'visitor.update' | 'visitor.delete' | 'visitor.visit' | 'visitor.note' | 'visitor.convert'
   | 'department.create' | 'department.update' | 'department.delete'
   | 'group.create' | 'group.update' | 'group.delete'
   | 'user.create' | 'user.update' | 'user.delete' | 'user.role_change'

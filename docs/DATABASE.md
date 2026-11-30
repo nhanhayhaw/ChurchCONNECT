@@ -131,6 +131,24 @@ concurrent scans, or a scan racing a worker clicking "Start Follow-Up", cannot
 produce a duplicate — one of them gets a constraint violation, which the error
 translator turns into *"This member already has an open follow-up."*
 
+### Visitors
+
+| Table | Purpose |
+|---|---|
+| `visitors` | One row per person who has visited but is not (yet) a member. Name and first visit date are the only required facts. Carries the funnel status (`new`, `following_up`, `returning`, `converted`, `not_continuing`), the assigned officer, and — once they join — `converted_member_id`. |
+| `visitor_visits` | One row per visit, optionally tied to an `attendance_services` register. Unique per visitor, date and service. |
+| `visitor_contacts` | The welcome team's conversation: author, contact method, status at the time. |
+
+Visitors are deliberately **not** rows in `members`. A member needs a gender
+and a join date, is counted in every membership statistic, and is picked up by
+the absence engine after a week away. A person who walked in once fits none of
+that. Conversion is a one-way door: `POST /api/visitors/:id/convert` inserts
+the member and stamps the visitor in the same transaction, so a half-converted
+visitor cannot exist.
+
+`attendance_services.visitor_headcount` holds the number of guests at a
+service who left no welcome card, so the total is known even when names are not.
+
 ### Notifications
 
 | Table | Purpose |

@@ -24,6 +24,7 @@ import {
   Card, Button, Avatar, Badge, EmptyState, ErrorState, LoadingState, ConfirmDialog,
 } from '@/components/ui';
 import { formatDate, formatNumber } from '@/utils/format';
+import { ServiceVisitors } from './ServiceVisitors';
 import type { AttendanceStatus, RegisterEntry, ServiceSummary } from '@/types';
 
 type Marks = Record<number, AttendanceStatus>;
@@ -204,6 +205,8 @@ export function AttendanceRegister({ serviceId }: { serviceId: number }) {
           </div>
         )}
       </Card>
+
+      <ServiceVisitors service={service} />
 
       {/* --- Toolbar --------------------------------------------------------- */}
       {canRecord && !isLocked && (

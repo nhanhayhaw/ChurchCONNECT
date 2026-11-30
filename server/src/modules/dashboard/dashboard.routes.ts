@@ -15,6 +15,7 @@ import { authenticate } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/rbac.js';
 import { absenceSummary } from '../../services/absence.service.js';
 import { followUpSummary } from '../followups/followups.service.js';
+import { visitorSummary } from '../visitors/visitors.service.js';
 import { birthdaySummary, listBirthdays } from '../birthdays/birthdays.service.js';
 import { attendanceSnapshot, attendanceTrend } from '../attendance/attendance.service.js';
 import { startOfMonth, today } from '../../utils/dates.js';
@@ -152,6 +153,7 @@ router.get(
       trend,
       absence,
       followUps,
+      visitors,
       birthdays,
       upcomingBirthdays,
       growth,
@@ -165,6 +167,7 @@ router.get(
       attendanceTrend(weeks),
       absenceSummary(),
       followUpSummary(),
+      visitorSummary(),
       birthdaySummary(),
       listBirthdays('upcoming', { windowDays: 14 }),
       membershipGrowth(12),
@@ -189,6 +192,7 @@ router.get(
       attendance,
       absence,
       followUps,
+      visitors,
       birthdays: { ...birthdays, upcoming: upcomingBirthdays.slice(0, 8) },
       charts: {
         attendanceTrend: trend,
