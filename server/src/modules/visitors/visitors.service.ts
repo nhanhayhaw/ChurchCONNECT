@@ -402,13 +402,17 @@ export async function updateVisitor(id: number, input: VisitorUpdateInput, userI
   const sets: string[] = [];
   const params: unknown[] = [];
 
+  // A reason only makes sense for "not continuing"; any other status clears
+  // it, and the mapped assignment is skipped so the column is set once.
+  const clearReason = Boolean(input.status) && input.status !== 'not_continuing';
   for (const [field, column] of Object.entries(UPDATE_MAP)) {
+    if (field === 'closedReason' && clearReason) continue;
     const value = (input as any)[field];
     if (value === undefined) continue;
     params.push(value);
     sets.push(`${column} = $${params.length}`);
   }
-  if (input.status && input.status !== 'not_continuing') sets.push(`closed_reason = NULL`);
+  if (clearReason) sets.push(`closed_reason = NULL`);
   if (sets.length === 0) throw badRequest('There is nothing to update.');
 
   params.push(userId);
