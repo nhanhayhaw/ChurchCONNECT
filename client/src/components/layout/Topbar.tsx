@@ -15,6 +15,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/hooks/useTheme';
 import { useDebounced } from '@/hooks/useDebounced';
 import { Avatar } from '@/components/ui/Avatar';
+import { VisitorStatusBadge } from '@/components/ui/Badge';
 import { formatRelative } from '@/utils/format';
 import type { AppNotification } from '@/types';
 
@@ -115,7 +116,7 @@ function GlobalSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-md">
       <label htmlFor="global-search" className="sr-only">
-        Search members, departments and groups
+        Search members, visitors, departments and groups
       </label>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
       <input
@@ -128,7 +129,7 @@ function GlobalSearch() {
           setIsOpen(true);
         }}
         onFocus={() => setIsOpen(true)}
-        placeholder="Search members, departments, groups..."
+        placeholder="Search members, visitors, departments..."
         className="cc-input h-10 pl-9 pr-9"
         autoComplete="off"
       />
@@ -182,6 +183,31 @@ function GlobalSearch() {
                           {m.phone ? ` - ${m.phone}` : ''}
                         </span>
                       </span>
+                    </button>
+                  ))}
+                </SearchSection>
+              )}
+
+              {data.visitors?.length > 0 && (
+                <SearchSection label="Visitors">
+                  {data.visitors.map((v: any) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => go(`/visitors/${v.id}`)}
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-navy-800"
+                    >
+                      <Avatar name={v.fullName} size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                          {v.fullName}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                          Visitor - {v.visitCount} visit(s)
+                          {v.phone ? ` - ${v.phone}` : ''}
+                        </span>
+                      </span>
+                      <VisitorStatusBadge status={v.status} label={v.statusLabel} />
                     </button>
                   ))}
                 </SearchSection>

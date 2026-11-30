@@ -235,10 +235,10 @@ export async function exportVisitors(q: VisitorListQuery) {
 }
 
 /** Name/phone lookup for "returning visitor" on the attendance screen. */
-export async function searchVisitors(term: string, limit = 8) {
+export async function searchVisitors(term: string, limit = 8, opts: { openOnly?: boolean } = { openOnly: true }) {
   const { rows } = await query<any>(
     `${BASE_SELECT}
-      WHERE v.deleted_at IS NULL AND v.status IN ${OPEN_STATUSES}
+      WHERE v.deleted_at IS NULL ${opts.openOnly === false ? '' : `AND v.status IN ${OPEN_STATUSES}`}
         AND (
           LOWER(v.first_name || ' ' || v.last_name) LIKE $1
           OR LOWER(v.last_name || ' ' || v.first_name) LIKE $1

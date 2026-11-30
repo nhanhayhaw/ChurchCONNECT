@@ -224,6 +224,8 @@ every role that can read reports.
 
 ### Search — `/api/search`
 
+Returns `members`, `visitors` (only for roles holding `visitors:read`), `departments` and `groups`.
+
 | Method | Path | Permission |
 |---|---|---|
 | GET | `/?q=<term>` | `members:read` |
