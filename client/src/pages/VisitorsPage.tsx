@@ -9,16 +9,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, UserPlus, ChevronRight, HeartHandshake, Clock, X, Phone } from 'lucide-react';
+import { Search, UserPlus, ChevronRight, HeartHandshake, Clock, X, Phone, FileSpreadsheet } from 'lucide-react';
 import clsx from 'clsx';
-import { api, buildQuery } from '@/api/client';
+import { api, buildQuery, downloadFile, ApiError } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { useDebounced } from '@/hooks/useDebounced';
 import {
   PageHeader, Card, Button, Select, Avatar, Badge, VisitorStatusBadge, DataTable, Pagination,
   EmptyState, ErrorState, TableSkeleton, type Column, type SortState,
 } from '@/components/ui';
-import { formatDateShort, formatNumber, titleCase } from '@/utils/format';
+import { formatDateShort, formatNumber, titleCase, todayIso } from '@/utils/format';
 import type { Visitor, VisitorSummary, Paginated } from '@/types';
 
 export const VISITOR_STATUS_OPTIONS = [
@@ -33,6 +34,7 @@ export default function VisitorsPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { can } = useAuth();
+  const toast = useToast();
 
   const [searchInput, setSearchInput] = useState(params.get('search') ?? '');
   const debouncedSearch = useDebounced(searchInput, 300);
@@ -72,6 +74,16 @@ export default function VisitorsPage() {
   });
 
   const sort: SortState = { by: filters.sortBy, dir: filters.sortDir };
+
+  // Exports what is on screen: the same filters, every page.
+  const exportExcel = async () => {
+    try {
+      await downloadFile(`/api/visitors/export/excel${queryString}`, `visitors-${todayIso()}.xlsx`);
+      toast.success('Export started', 'The Excel file is downloading.');
+    } catch (err) {
+      toast.error('Export failed', err instanceof ApiError ? err.message : undefined);
+    }
+  };
 
   const columns: Column<Visitor>[] = [
     {
@@ -146,11 +158,18 @@ export default function VisitorsPage() {
         title="Visitors"
         description={data ? `${formatNumber(data.total)} visitor(s) in this view.` : 'Loading visitors...'}
         actions={
-          can('visitors:manage') && (
-            <Button onClick={() => navigate('/visitors/new')} leftIcon={<UserPlus className="h-4 w-4" />}>
-              Add visitor
-            </Button>
-          )
+          <>
+            {can('reports:export') && (
+              <Button variant="outline" onClick={exportExcel} leftIcon={<FileSpreadsheet className="h-4 w-4" />}>
+                Export to Excel
+              </Button>
+            )}
+            {can('visitors:manage') && (
+              <Button onClick={() => navigate('/visitors/new')} leftIcon={<UserPlus className="h-4 w-4" />}>
+                Add visitor
+              </Button>
+            )}
+          </>
         }
       />
 

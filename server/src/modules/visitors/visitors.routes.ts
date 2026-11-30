@@ -20,6 +20,8 @@ import {
   HOW_HEARD, CONTACT_METHODS,
 } from './visitors.schema.js';
 import * as service from './visitors.service.js';
+import { visitorsToWorkbook } from '../reports/export.service.js';
+import { today } from '../../utils/dates.js';
 
 const router = Router();
 const idParam = z.object({ id: z.coerce.number().int().positive() });
@@ -64,6 +66,28 @@ router.get(
   validateQuery(z.object({ q: z.string().trim().min(1).max(120) })),
   asyncHandler(async (req, res) => {
     res.json({ visitors: await service.searchVisitors((req.query as any).q, 8) });
+  }),
+);
+
+// --- export (before /:id so "export" is not read as an id) -------------------
+
+router.get(
+  '/export/excel',
+  requirePermission('visitors:read', 'reports:export'),
+  validateQuery(visitorListQuerySchema),
+  asyncHandler(async (req, res) => {
+    const rows = await service.exportVisitors(req.query as any);
+    await recordAudit(req, {
+      action: 'report.export',
+      description: `Exported ${rows.length} visitor record(s) to Excel.`,
+      entityType: 'visitor',
+      metadata: { filters: req.query },
+    });
+    const workbook = await visitorsToWorkbook(rows);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="visitors-${today()}.xlsx"`);
+    await workbook.xlsx.write(res);
+    res.end();
   }),
 );
 

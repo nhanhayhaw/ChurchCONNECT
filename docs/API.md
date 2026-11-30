@@ -152,6 +152,7 @@ absence alerts or birthday reminders. Church-wide: no department scoping.
 | GET | `/officers` | `visitors:read` | Users a visitor can be assigned to |
 | GET | `/summary` | `visitors:read` | Funnel counts (open, new this month, needs attention, returning, became members, conversion rate) and a six-month trend |
 | GET | `/search?q=` | `visitors:read` | Name/phone lookup over visitors still in the pipeline — the "returning visitor" box on Record Attendance |
+| GET | `/export/excel` | `visitors:read` + `reports:export` | Excel workbook of the visitors matching the same filters as the list |
 | GET | `/` | `visitors:read` | Paginated; `scope` = `open` (default) / `attention` / `all`, plus `status`, `assignedTo`, `serviceId` (everyone logged at that service), `from`/`to` (first visit), `search`, `sortBy` |
 | GET | `/:id` | `visitors:read` | Visitor with every visit and every contact note |
 | POST | `/` | `visitors:manage` | Only `firstName`, `lastName` and `firstVisitDate` are required. The first visit is logged as a visit; pass `serviceId` to tie it to a register |

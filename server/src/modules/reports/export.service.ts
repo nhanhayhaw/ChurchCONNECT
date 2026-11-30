@@ -97,6 +97,30 @@ export function membersToWorkbook(rows: any[]): Promise<ExcelJS.Workbook> {
   return buildWorkbook('Member Register', MEMBER_COLUMNS, rows);
 }
 
+const VISITOR_COLUMNS: Column[] = [
+  { header: 'Full Name', key: 'fullName', width: 28 },
+  { header: 'Gender', key: 'gender', width: 10, get: (r) => titleCase(r.gender) },
+  { header: 'Age', key: 'age', width: 8, get: (r) => r.age ?? '' },
+  { header: 'Phone', key: 'phone', width: 16 },
+  { header: 'Email', key: 'email', width: 26 },
+  { header: 'First Visit', key: 'firstVisitDate', width: 14 },
+  { header: 'Last Visit', key: 'lastVisitDate', width: 14 },
+  { header: 'Visits', key: 'visitCount', width: 8 },
+  { header: 'Heard About Us', key: 'howHeard', width: 20, get: (r) => titleCase(r.howHeard) },
+  { header: 'Invited By', key: 'invitedBy', width: 24, get: (r) => r.invitedByMemberName ?? r.invitedByName ?? '' },
+  { header: 'Status', key: 'statusLabel', width: 20 },
+  { header: 'Needs Attention', key: 'needsAttention', width: 16, get: (r) => (r.needsAttention ? 'Yes' : '') },
+  { header: 'Assigned To', key: 'assignedToName', width: 22 },
+  { header: 'Last Contact', key: 'lastContactAt', width: 14, get: (r) => (r.lastContactAt ? String(r.lastContactAt).slice(0, 10) : '') },
+  { header: 'Next Contact', key: 'nextFollowUpDate', width: 14 },
+  { header: 'Happy To Be Contacted', key: 'wantsContact', width: 20, get: (r) => (r.wantsContact ? 'Yes' : 'No') },
+  { header: 'Member ID (if joined)', key: 'convertedMemberCode', width: 18 },
+];
+
+export function visitorsToWorkbook(rows: any[]): Promise<ExcelJS.Workbook> {
+  return buildWorkbook('Visitor Register', VISITOR_COLUMNS, rows);
+}
+
 export function genericToWorkbook(sheetName: string, columns: Column[], rows: any[]): Promise<ExcelJS.Workbook> {
   return buildWorkbook(sheetName, columns, rows);
 }

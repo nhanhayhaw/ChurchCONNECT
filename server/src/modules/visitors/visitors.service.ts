@@ -228,6 +228,12 @@ export async function listVisitors(
   return paginate(rows.map(mapRow), countRow?.total ?? 0, opts.page, opts.pageSize);
 }
 
+/** Every row matching the filters, for the Excel export. */
+export async function exportVisitors(q: VisitorListQuery) {
+  const result = await listVisitors(q, { page: 1, pageSize: 5000, offset: 0 });
+  return result.data;
+}
+
 /** Name/phone lookup for "returning visitor" on the attendance screen. */
 export async function searchVisitors(term: string, limit = 8) {
   const { rows } = await query<any>(
